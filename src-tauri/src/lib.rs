@@ -596,6 +596,30 @@ fn greet(name: &str) -> String {
 #[cfg(not(target_os = "android"))]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let context = tauri::generate_context!();
+    // The local Profiles build must never initialize the shared account store,
+    // CLI, proxy, update service, tray or automatic account switching.
+    #[cfg(target_os = "macos")]
+    if context.config().identifier == "local.antigravity.tools.profiles" {
+        tauri::Builder::default()
+            .plugin(tauri_plugin_dialog::init())
+            .invoke_handler(tauri::generate_handler![
+                commands::profiles::list_antigravity_profiles,
+                commands::profiles::create_antigravity_profile,
+                commands::profiles::update_antigravity_profile,
+                commands::profiles::switch_antigravity_profile,
+                commands::profiles::stop_antigravity_profile,
+                commands::profiles::delete_antigravity_profile,
+                commands::profiles::import_profile_refresh_token,
+                commands::profiles::list_profile_pool_accounts,
+                commands::profiles::assign_pool_account_to_profile,
+                commands::profiles::spawn_profile_from_pool_account,
+            ])
+            .run(context)
+            .expect("failed to open Profiles");
+        return;
+    }
+
     // Tune Linux glibc allocator before spawning Tokio worker threads (Issue #4054)
     modules::memory_stats::configure_process_allocator();
 
@@ -1010,6 +1034,26 @@ pub fn run() {
             commands::get_antigravity_path,
             commands::get_antigravity_cli_path,
             commands::get_antigravity_args,
+            #[cfg(target_os = "macos")]
+            commands::profiles::list_antigravity_profiles,
+            #[cfg(target_os = "macos")]
+            commands::profiles::create_antigravity_profile,
+            #[cfg(target_os = "macos")]
+            commands::profiles::update_antigravity_profile,
+            #[cfg(target_os = "macos")]
+            commands::profiles::switch_antigravity_profile,
+            #[cfg(target_os = "macos")]
+            commands::profiles::stop_antigravity_profile,
+            #[cfg(target_os = "macos")]
+            commands::profiles::delete_antigravity_profile,
+            #[cfg(target_os = "macos")]
+            commands::profiles::import_profile_refresh_token,
+            #[cfg(target_os = "macos")]
+            commands::profiles::list_profile_pool_accounts,
+            #[cfg(target_os = "macos")]
+            commands::profiles::assign_pool_account_to_profile,
+            #[cfg(target_os = "macos")]
+            commands::profiles::spawn_profile_from_pool_account,
             commands::check_for_updates,
             commands::check_native_update,
             commands::check_homebrew_installation,
@@ -1168,7 +1212,7 @@ pub fn run() {
             commands::close_claude_desktop,
             commands::launch_claude_desktop,
         ])
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("error while building tauri application")
         .run(|app_handle, event| {
             match event {

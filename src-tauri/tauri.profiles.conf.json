@@ -1,0 +1,17 @@
+{
+  "productName": "Antigravity Tools Profiles",
+  "identifier": "local.antigravity.tools.profiles",
+  "app": {
+    "windows": [{
+      "label": "main",
+      "url": "index.html?profiles=1",
+      "title": "Antigravity 多开空间",
+      "width": 1180,
+      "height": 740,
+      "minWidth": 860,
+      "minHeight": 560,
+      "visible": true
+    }]
+  },
+  "bundle": { "createUpdaterArtifacts": false, "targets": ["app"] }
+}

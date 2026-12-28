@@ -21,6 +21,8 @@ pub mod oauth;
 pub mod oauth_server;
 pub mod probe;
 pub mod process;
+#[cfg(target_os = "macos")]
+pub mod profiles;
 pub mod proxy_db;
 pub mod quota;
 pub mod scheduler;

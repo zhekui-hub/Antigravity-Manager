@@ -22,7 +22,7 @@ import { useAccountStore } from './stores/useAccountStore';
 import { useViewStore } from './stores/useViewStore';
 import { useTranslation } from 'react-i18next';
 import { listen } from '@tauri-apps/api/event';
-import { isTauri } from './utils/env';
+import { isMac, isTauri } from './utils/env';
 import { request as invoke } from './utils/request';
 import { AdminAuthGuard } from './components/common/AdminAuthGuard';
 import { showToast } from './components/common/ToastContainer';
@@ -32,6 +32,7 @@ import {
 } from './utils/hubUpdateNotice';
 import MiniView from './components/layout/MiniView';
 import { getCurrentWindow } from '@tauri-apps/api/window';
+import Profiles from './pages/Profiles';
 
 // 官方 Hub 更新提示每进程只飘一次（避免 React StrictMode 双挂载重复弹）
 let hubUpdateNoticeShown = false;
@@ -53,6 +54,10 @@ const router = createBrowserRouter([
       {
         path: 'accounts',
         element: <Accounts />,
+      },
+      {
+        path: 'profiles',
+        element: isTauri() && isMac() ? <Profiles /> : <Navigate to="/" replace />,
       },
       {
         path: 'api-proxy',

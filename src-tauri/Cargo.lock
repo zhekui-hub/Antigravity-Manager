@@ -138,6 +138,7 @@ dependencies = [
  "image",
  "libc",
  "machine-uid",
+ "objc2-app-kit",
  "once_cell",
  "parking_lot",
  "percent-encoding",

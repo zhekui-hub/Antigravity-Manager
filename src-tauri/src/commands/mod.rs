@@ -18,6 +18,8 @@ pub mod proxy_pool;
 pub mod user_token;
 // 导出 patch 命令
 pub mod patch;
+#[cfg(target_os = "macos")]
+pub mod profiles;
 pub use patch::*;
 
 /// 列出所有账号
