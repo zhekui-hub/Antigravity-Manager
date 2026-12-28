@@ -1,745 +1,198 @@
-# Antigravity Tools
-> A local desktop manager and API gateway for Antigravity accounts.
+# Antigravity 多开空间
+
+> 面向 macOS 的原生 **Antigravity 应用多开工作台**：多账号并行隔离运行、刷新令牌秒登、只读账号池直连与实时配额刷新倒计时。
 
 <div align="center">
-  <img src="public/icon.png" width="100" height="100" alt="Antigravity Tools Logo">
-  <h3>Antigravity Tools</h3>
-  <p>Manage accounts, route requests, and connect AI clients through one local gateway.</p>
+  <img src="public/icon.png" width="96" height="96" alt="Antigravity 多开空间 Logo">
+  <h3>Antigravity Multi-Instance Studio</h3>
+  <p>无需管理员权限、无需虚拟机、不碰宿主机原版配置，在同一台 Mac 上同时运行多个独立登录的 Antigravity 窗口。</p>
 
   <p>
-    <a href="https://github.com/lbjlaq/Antigravity-Manager/releases">
-      <img src="https://img.shields.io/github/v/release/lbjlaq/Antigravity-Manager?color=blue&style=flat-square" alt="GitHub release">
+    <a href="https://github.com/zhekui-hub/Antigravity-Manager">
+      <img src="https://img.shields.io/badge/Maintainer-zhekui--hub-111827?style=flat-square&logo=github" alt="Maintainer zhekui-hub">
     </a>
-    <a href="https://github.com/lbjlaq/Antigravity-Manager">
-      <img src="https://img.shields.io/github/v/tag/lbjlaq/Antigravity-Manager?style=flat-square" alt="Latest version tag">
+    <img src="https://img.shields.io/badge/Platform-macOS-000000?style=flat-square&logo=apple" alt="macOS">
+    <img src="https://img.shields.io/badge/Tauri-v2-f97316?style=flat-square" alt="Tauri v2">
+    <img src="https://img.shields.io/badge/Backend-Rust-dc2626?style=flat-square" alt="Rust">
+    <img src="https://img.shields.io/badge/Frontend-React-0ea5e9?style=flat-square" alt="React">
+    <a href="./LICENSE">
+      <img src="https://img.shields.io/badge/License-CC--BY--NC--SA--4.0-64748b?style=flat-square" alt="License CC-BY-NC-SA-4.0">
     </a>
-    <img src="https://img.shields.io/badge/Tauri-v2-orange?style=flat-square" alt="Tauri">
-    <img src="https://img.shields.io/badge/Backend-Rust-red?style=flat-square" alt="Rust">
-    <img src="https://img.shields.io/badge/Frontend-React-61DAFB?style=flat-square" alt="React">
-    <a href="https://github.com/sponsors/lbjlaq">
-      <img src="https://img.shields.io/github/sponsors/lbjlaq?style=flat-square&logo=githubsponsors&logoColor=white&color=ea4aaa&label=Sponsor" alt="GitHub Sponsors">
-    </a>
-    <img src="https://img.shields.io/badge/License-CC--BY--NC--SA--4.0-lightgrey?style=flat-square" alt="License">
-  </p>
-
-  <a href="https://trendshift.io/repositories/18224?utm_source=repository-badge&utm_medium=badge&utm_campaign=badge-repository-18224" target="_blank" rel="noopener noreferrer">
-    <img src="https://trendshift.io/api/badge/repositories/18224" alt="lbjlaq/Antigravity-Manager | Trendshift" width="250" height="55"/>
-  </a>
-
-  <p>
-    <a href="#macos-multi-instance-workspace-fork-additions">macOS Multi-Instance</a> •
-    <a href="#what-it-does">What it does</a> •
-    <a href="#screenshots">Screenshots</a> •
-    <a href="#architecture">Architecture</a> •
-    <a href="#installation">Installation</a> •
-    <a href="#quick-integration-examples">Integration</a>
   </p>
 
   <p>
-    <strong>English</strong> | 
-    <a href="./README_ZH.md">简体中文</a>
+    <a href="#为什么做这个项目">与原版区别</a> •
+    <a href="#核心功能">核心功能</a> •
+    <a href="#多开隔离架构">隔离架构</a> •
+    <a href="#快速构建与使用">快速构建</a> •
+    <a href="#技术原理与目录结构">技术原理</a> •
+    <a href="#安全与隐私边界">安全边界</a> •
+    <a href="#致谢与开源协议">致谢与协议</a>
+  </p>
+
+  <p>
+    <strong>简体中文</strong> |
+    <a href="./README_EN.md">English</a>
   </p>
 </div>
 
 ---
 
-Antigravity Tools is a desktop app for managing Antigravity accounts and a local gateway for AI clients. It brings account status, quota-aware routing, protocol compatibility, and request monitoring into one place. Run it on your desktop, or use its headless deployment options on a server.
+## 为什么做这个项目
 
-Use an existing account pool with compatible OpenAI, Anthropic, Gemini, and agent clients. The gateway translates supported client requests into the upstream Antigravity/Gemini format and applies shared routing and safety rules before sending them upstream.
+在 macOS 上使用 Antigravity 2.40+ 时，官方桌面客户端与 CLI 共用统一认证存储，默认同一系统用户下只能登录单个账号；传统“切号工具”每次切换都会重启覆盖当前窗口，难以让多个账号同时处理不同项目或分担 5H 配额。
 
-**Get started:** [Download the latest stable release](https://github.com/lbjlaq/Antigravity-Manager/releases/latest) · [Try beta previews](https://github.com/lbjlaq/Antigravity-Manager/releases/tag/preview) · [Installation options](#installation)
+本项目由 **[zhekui](https://github.com/zhekui-hub)** 基于上游 `Antigravity-Manager` 深度二次开发，定位从单一的“切号/反代工具”演进为 **macOS 原生应用多开工作台（`Antigravity Tools Profiles.app`）**：
+
+| 维度 | 原版 Antigravity Tools | 本项目（Antigravity 多开空间） |
+| :--- | :--- | :--- |
+| **多账号运行方式** | 单实例切号，覆盖并重启当前客户端 | **同一 macOS 用户原生并行多开**，多个独立窗口同时在线、互不顶号 |
+| **账号登录方式** | 走浏览器 OAuth 或账号池整机切号 | **刷新令牌本机秒登**（单条 / 多行 / JSON 数组）+ **账号池一键新开/派发** |
+| **Antigravity 2.40+ 隔离** | 写入共享系统 Keychain | 独立 `HOME` + `--user-data-dir` + `SSH_CONNECTION=1` 文件凭据，**自动识别 Legacy / Unified 双槽位** |
+| **额度与刷新时间展示** | 侧重网关与账号列表管理 | **多开双栏工作台**：分身卡片、账号池、主实例提示条全链路展示 `5H` 与 `周额` 剩余比例及**实时倒计时 + 本地刷新时刻** |
+| **对宿主机与原版的影响** | 会改动主实例状态与账号池 | 独立应用标识 `local.antigravity.tools.profiles`，**绝不触碰宿主机原版应用，对 `~/.antigravity_tools` 严格只读** |
 
 ---
 
-## macOS Multi-Instance Workspace (Fork Additions)
+## 核心功能
 
-> This repository is an open-source fork of [lbjlaq/Antigravity-Manager](https://github.com/lbjlaq/Antigravity-Manager) (`v5.0.8`, licensed under `CC-BY-NC-SA-4.0`) that adds a **native macOS multi-instance launcher**, **refresh-token quick login**, and a **read-only account pool dock with live quota reset timers**, without modifying your host Antigravity installation or account pool.
+### 1. macOS 原生应用多开工作台
+- **独立应用分身管理**：支持动态新建、自定义名称与图标主题色、一键启动/置前（基于 macOS AppKit `NSWorkspace` / `NSRunningApplication`）、带指定项目目录启动、单分身安全停止与删除自定义分身（默认 `work` / `personal` 受保护不可误删）。
+- **状态一目了然**：每个分身卡片展示独立应用角标、运行状态呼吸灯、PID、已绑定账号及套餐档位，并在顶部状态栏只读呈现宿主机主实例账号与 5H 剩余额度。
 
-### What's New in This Fork
+### 2. 刷新令牌快捷登录（自动适配 2.40+ 双槽位）
+- **多种粘贴格式**：支持单条 `1//...` 刷新令牌、单条账号 JSON 对象、多行令牌以及账号 JSON 数组批量导入，批量导入时可逐条指定已有分身或自动新建分身。
+- **双槽位自动探测**：令牌仅在本机内存中向 Google 官方 OAuth 端点兑换，自动识别 **Legacy** 与 **Unified** 客户端，原子写入对应槽位的 `0600` 凭据文件与 `antigravity-unified-session` 标记。
+- **安全重载**：先完成令牌兑换校验再处理目标进程；若目标分身正在运行则自动安全重启使新账号生效，无效令牌绝不会关闭当前窗口。
 
-| Feature | Details |
-| :--- | :--- |
-| **Native Multi-Instance Isolation (macOS)** | Launch multiple independent Antigravity desktop windows simultaneously under one macOS user — no admin privileges and no virtual machines required. Each clone runs with its own private `HOME`, `--user-data-dir`, and `SSH_CONNECTION=1` file-backed auth under `~/.antigravity-tools-profiles/<name>` (`0700` dirs, `0600` credentials). |
-| **Refresh-Token Quick Login (Legacy & Unified)** | Paste a single `1//...` refresh token, a single JSON object, multiple lines, or a JSON array to sign into clones directly. Tokens are exchanged in memory against official Google OAuth endpoints, automatically detect Antigravity 2.40+ `legacy` vs `unified` OAuth slots, write atomic `0600` per-profile credentials, and safely reload only the target clone. |
-| **Read-Only Account Pool & Live Quota Reset Timers** | Connects strictly read-only to `~/.antigravity_tools` (never modifies pool files or exposes tokens to the frontend). Shows per-group (`Gemini` / `Claude & GPT`) `5H` and `Weekly` remaining percentages, live ticking countdowns, and local reset clock times, with search, filters (`All`, `PRO`, `Available`, `Idle`), sorting (`Recommended`, `5H Quota`, `Soonest Reset`), and one-click **Spawn New Clone** or **Dispatch to Clone**. |
-| **Dynamic Clone Lifecycle & Standalone Bundle** | Dynamically create, rename, color-tag, focus (via macOS AppKit), launch with a chosen workspace folder, safely stop, and delete custom clones (default `work` / `personal` are protected). Packaged via `src-tauri/tauri.profiles.conf.json` as a lightweight standalone `Antigravity Tools Profiles.app` (`local.antigravity.tools.profiles`) that skips background proxy, tray, and auto-switch services. |
+### 3. 只读账号池直连与实时配额刷新倒计时
+- **不浪费已有账号池**：以**严格只读**方式直连本地 `~/.antigravity_tools` 账号池，前端不接收任何 `refresh_token` 或 `access_token`。
+- **实时倒计时 + 本地刷新时刻**：为每个账号解析 `Gemini` 与 `Claude & GPT` 分组的 **`5H` 滑动窗口**和**`周额` 窗口**，直接显示剩余百分比、每 30 秒自动刷新的倒计时和本地刷新时间（如 `2h 44m (20:27)`、`明 11:42`）。
+- **高频调度操作**：支持关键词搜索、`全部` / `PRO` / `有余量` / `空闲` 筛选、`推荐排序` / `5H 余量高优先` / `最快刷新优先` 排序，一键 **「新开」**（先校验令牌再新建独立分身并登录）或 **「派发」** 到任意已有分身。
 
-### Quick Build & Launch (macOS)
+### 4. 独立轻量打包，同时兼容原版完整构建
+- 通过 `src-tauri/tauri.profiles.conf.json` 打包出的 **`Antigravity Tools Profiles.app`** 启动时直接进入多开工作台，跳过原版反代服务、托盘、定时刷新与自动切号，可与原版 `Antigravity Tools.app` 并存运行。
+- 若不指定 `--config`，仍保留原版全部桌面端与 API 网关功能，并在 macOS 导航栏新增「并行窗口」入口。
 
-Prerequisites: Node.js, Rust toolchain, CMake, and an installed `Antigravity.app` (in `/Applications` or `~/Applications`).
+---
+
+## 多开隔离架构
+
+```mermaid
+flowchart LR
+    subgraph Host["宿主机环境（保持原样，零写入）"]
+        MainApp["原版 Antigravity.app\n~/.gemini + 系统钥匙串"]
+        Pool["~/.antigravity_tools\n本地账号池（仅只读读取）"]
+    end
+
+    subgraph Studio["Antigravity 多开空间\n(local.antigravity.tools.profiles)"]
+        UI["双栏工作台 UI\n分身卡片 + 账号池调度 + 实时倒计时"]
+        Engine["Rust Profiles 引擎\n内存 OAuth 兑换 · 0600 原子写入 · AppKit 置前"]
+        UI <--> Engine
+    end
+
+    Pool -. 只读元数据 / 内存换票 .-> Engine
+
+    subgraph Clones["隔离分身空间 (~/.antigravity-tools-profiles/)"]
+        W["work\n独立 HOME · data · 0600 凭据 · SSH_CONNECTION=1"]
+        P["personal\n独立 HOME · data · 0600 凭据 · SSH_CONNECTION=1"]
+        C["clone-N（动态新建）\n独立 HOME · data · 0600 凭据 · SSH_CONNECTION=1"]
+    end
+
+    Engine --> W
+    Engine --> P
+    Engine --> C
+```
+
+---
+
+## 快速构建与使用
+
+### 环境要求
+- macOS（Apple Silicon / Intel）
+- 已安装 `Antigravity.app`（位于 `/Applications` 或 `~/Applications`）
+- Node.js 18+、Rust 工具链（`cargo` / `rustc`）、CMake
+
+### 源码构建独立多开应用（推荐）
 
 ```bash
+# 1. 克隆本仓库
 git clone https://github.com/zhekui-hub/Antigravity-Manager.git
 cd Antigravity-Manager
+
+# 2. 安装前端依赖
 npm install
 
-# Build the standalone macOS Multi-Instance Launcher bundle
+# 3. 构建独立的 macOS 多开工作台应用包
 npx tauri build --debug --bundles app --no-sign --config src-tauri/tauri.profiles.conf.json
 
-# Ad-hoc sign and install to ~/Applications (does not overwrite Antigravity Tools.app)
+# 4. 本地签名并安装到 ~/Applications（不会覆盖原版 Antigravity Tools.app）
 APP_SRC="src-tauri/target/debug/bundle/macos/Antigravity Tools Profiles.app"
 codesign --force --sign - "$APP_SRC"
 ditto "$APP_SRC" "$HOME/Applications/Antigravity Tools Profiles.app"
 
-# Launch the Multi-Instance Workspace
+# 5. 启动应用
 open "$HOME/Applications/Antigravity Tools Profiles.app"
 ```
 
-### Isolation & Security Guarantees
+> 首次在新 Mac 上启动时，应用会自动创建 `~/.antigravity-tools-profiles` 目录（权限 `0700`），并在检测到已安装 `Antigravity.app` 时自动初始化 `work` 与 `personal` 两个默认分身。
 
-- **Zero host mutation**: Never touches `~/.gemini`, system Keychain, `~/.antigravity_tools`, or your running host `Antigravity.app` / `Antigravity Tools.app`.
-- **Zero token exposure**: Account pool inspection is strictly read-only and strips all `refresh_token` / `access_token` fields before sending metadata to the UI.
-- **Per-clone atomic `0600` credentials**: Refresh-token exchange happens locally in memory (respecting `HTTP_PROXY`/`HTTPS_PROXY` or read-only upstream proxy settings) and writes only to the target clone's private directory.
-- **First-run bootstrap**: Automatically initializes `~/.antigravity-tools-profiles` (and default `work` / `personal` clones when `Antigravity.app` is detected) on a fresh machine.
+### 日常使用方式
 
-## 💖 Sponsors
-
-| Sponsor | Description |
-| :---: | :--- |
-| <img src="docs/images/packycode_logo.png" width="200" alt="PackyCode Logo"> | Thanks to **PackyCode** for sponsoring this project! PackyCode is a reliable and efficient API relay service provider, offering relays for various services such as Claude Code, Codex, and Gemini. PackyCode provides a special offer for users of this project: Register using [this link](https://www.packyapi.com/register?aff=Ctrler) and enter the **"Ctrler"** coupon code when topping up to enjoy a **10% discount**. |
-| <img src="docs/images/APIKEYFUN.png" width="200" alt="APIKEYFUN Logo"> | Thanks to **APIKEY.FUN** for sponsoring this project! APIKEY.FUN is a professional enterprise-grade AI relay station, dedicated to providing stable, efficient, and low-cost AI model API access services for enterprise and individual developers. The platform supports mainstream popular models such as Claude, OpenAI, and Gemini, with prices as low as 7% of the official original price. Register through [this exclusive link](https://apikey.fan/register?aff=AntManager) for this project to enjoy an exclusive offer of up to **permanent 5% off on top-ups**. |
-| <img src="docs/images/claudeapilogo.png" width="200" alt="Claude API Logo"> | Thanks to **Claude API** for supporting this project! claudeapi.com is a **Claude API** relay station built on **official and AWS channels**, focused exclusively on Claude, delivering high stability and low latency with full support for Claude Code. Exclusive offer: register via this [exclusive link](https://console.claudeapi.com/register?source=antigravity) to get **free trial credits — zero setup, get started instantly**; enjoy an extra **5% off** when you top up (Contact Support). |
-| <img src="docs/images/AICodeMirror.jpg" width="200" alt="AICodeMirror Logo"> | Thanks to **AICodeMirror** for sponsoring this project! AICodeMirror provides official high-stability relay services for Claude Code / Codex / Gemini CLI, supporting enterprise-grade concurrency, fast invoicing, and 24/7 dedicated technical support. Claude Code / Codex / Gemini official channels at 38% / 2% / 9% of original price, with extra discounts on top-ups! AICodeMirror offers special benefits for Antigravity-Manager users: register via [this link](https://aicodemirror.ai/register?invitecode=MV5XUM) to enjoy 20% off your first top-up, and enterprise customers can get up to 25% off! |
-| <a href="https://proxylane.dev/go/ag-gh"><img src="docs/images/proxylane_logo.png" width="200" alt="ProxyLane Logo"></a> | Thanks to **ProxyLane** for sponsoring this project! ProxyLane is the recommended proxy partner for the built-in **Proxy Pool**: dedicated static residential (ISP) IPs and rotating residential proxies over HTTP and SOCKS5, so every Antigravity account can run on its own home IP. Static IPs start at $4.90 per IP per month with unlimited traffic; pay by card, PayPal or USDT. Exclusive offer for Antigravity Tools users: register via [this link](https://proxylane.dev/go/ag-gh) and enter the **"ANTIGRAVITY20"** promo code to get **20% off**. Setup guide: [Proxy Pool: one static IP per account](#-proxy-pool-one-static-ip-per-account). |
-| <a href="https://apinebula.cc/ref/c7c5b7b4ec824ed8"><img src="docs/images/apinebula_logo.png" width="200" alt="APINEBULA Logo"></a> | Thanks to **APINEBULA** for sponsoring this project! APINEBULA is an enterprise-grade AI aggregation platform under Yinhe Video, backed by major platform resources to provide stable, cost-effective LLM API access for developers, teams, and enterprises. It aggregates flagship models including Claude, GPT, and Gemini through a single API endpoint, with pricing as low as 6% of official rates, supporting enterprise-grade high concurrency, formal contracts, corporate bank transfers, and invoicing. Register via [this link](https://apinebula.cc/ref/c7c5b7b4ec824ed8) and enter the **"ATOOLS"** promo code when topping up to enjoy a **10% discount**! |
-
-### ☕ Support
-
-If you find this project helpful, feel free to support ongoing development via [GitHub Sponsors](https://github.com/sponsors/lbjlaq) or Buy Me a Coffee! Want your GitHub avatar or logo featured in this README? Choose the **README Backer ($25/mo)** or **Silver Sponsor ($150/mo)** tier on GitHub Sponsors.
-
-<p align="center">
-  <a href="https://github.com/sponsors/lbjlaq" target="_blank" rel="noopener noreferrer">
-    <img src="https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="GitHub Sponsors" height="48" />
-  </a>
-  &nbsp;&nbsp;
-  <a href="https://www.buymeacoffee.com/Ctrler" target="_blank" rel="noopener noreferrer">
-    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-green.png" alt="Buy Me A Coffee" height="48" />
-  </a>
-</p>
-
-| Alipay | WeChat Pay | Buy Me a Coffee |
-| :---: | :---: | :---: |
-| ![Alipay](./docs/images/donate_alipay.png) | ![WeChat](./docs/images/donate_wechat.png) | ![Coffee](./docs/images/donate_coffee.png) |
-
-## 🚀 Recommended Projects
-
-If you like this project, you might also be interested in:
-
-*   **[Antigravity-Tools-LS](https://github.com/lbjlaq/Antigravity-Tools-LS)**: A Language Server Protocol (LSP) designed for AI protocols, providing you with smarter code completion, diagnostics, and protocol debugging experiences.
-
-## What it does
-
-| Area | What you can do |
-| :--- | :--- |
-| **Multi-Instance (macOS Fork)** | Run parallel isolated Antigravity clones, sign in with refresh tokens or the read-only account pool, and track live `5H` / `Weekly` quota reset countdowns. |
-| **Accounts** | Add accounts with OAuth, import account data, inspect quota and status, organize the pool, and switch the active client account. |
-| **Gateway** | Expose local OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, and Gemini-compatible API routes for supported clients. |
-| **Routing** | Map client model names, select eligible accounts, and configure account priorities and proxy-pool behavior. |
-| **Operations** | View request logs and usage statistics, inspect gateway health, and configure access controls. |
-| **Deployment** | Run the desktop app or deploy the gateway in Docker, headless Linux/Windows environments, and Android Termux. |
-
-The gateway uses protocol adapters at the boundary and a shared request pipeline for routing, prompt handling, and upstream calls. Compatibility depends on the endpoint and feature; see the [API reference](docs/API_REFERENCE.md) and integration examples before choosing a client.
-
-## Screenshots
-
-### Dashboard
-
-![Antigravity Tools dashboard showing account health and quota overview](docs/images/readme/dashboard-en.jpg)
-
-### Account management
-
-![Antigravity Tools account management page with an empty account pool](docs/images/readme/accounts-en.jpg)
-
-
-### 💡 Usage Examples
-
-| | |
-| :---: | :---: |
-| ![Claude Code Web Search - Structured source and citation display](docs/images/usage/claude-code-search.png) <br> Claude Code Web Search | ![Cherry Studio Deep Integration - Native echo of search citations and source links](docs/images/usage/cherry-studio-citations.png) <br> Cherry Studio Integration |
-| ![Imagen 3 Advanced Drawing - Perfect restoration of Prompt artistic conception and details](docs/images/usage/image-gen-nebula.png) <br> Imagen 3 Advanced Drawing | ![Kilo Code Integration - Multi-account high-speed rotation and model penetration](docs/images/usage/kilo-code-integration.png) <br> Kilo Code Integration |
-
-## Architecture
-
-```mermaid
-graph TD
-    Client([AI clients]) --> Adapters[OpenAI Responses / Chat, Anthropic, Gemini adapters]
-    Adapters --> Pipeline[Shared request pipeline]
-    Pipeline --> Routing[Model and account routing]
-    Routing --> Upstream[Antigravity / Gemini upstream]
-    Upstream --> Pipeline
-    Pipeline --> Adapters
-    Adapters --> Client
-```
-
-## Installation
-
-### Option A: Terminal Installation (Recommended)
-
-#### Cross-Platform One-Line Install Scripts
-
-Automatically detects your OS, architecture, and package manager — one command to download and install.
-
-**Linux / macOS:**
-```bash
-curl -fsSL https://raw.githubusercontent.com/lbjlaq/Antigravity-Manager/main/install.sh | bash
-```
-
-**Windows (PowerShell):**
-```powershell
-irm https://raw.githubusercontent.com/lbjlaq/Antigravity-Manager/main/install.ps1 | iex
-```
-
-> **Supported formats**: Linux (`.deb` / `.rpm` / `.AppImage`) | macOS (`.dmg`) | Windows (NSIS `.exe`)
->
-> **Advanced usage**: Install a specific version `curl -fsSL https://raw.githubusercontent.com/lbjlaq/Antigravity-Manager/main/install.sh | bash -s -- --version 4.6.8`, dry-run mode `curl -fsSL https://raw.githubusercontent.com/lbjlaq/Antigravity-Manager/main/install.sh | bash -s -- --dry-run`
-
-#### macOS - Homebrew
-If you have [Homebrew](https://brew.sh/) installed, you can also install via:
-
-```bash
-# 1. Tap the repository
-brew tap lbjlaq/antigravity-manager https://github.com/lbjlaq/Antigravity-Manager
-
-# 2. Install the app
-brew install --cask antigravity-tools
-```
-
-#### Arch Linux
-You can choose to install via the one-click script or Homebrew:
-
-**Option 1: One-click script (Recommended)**
-```bash
-curl -sSL https://raw.githubusercontent.com/lbjlaq/Antigravity-Manager/main/deploy/arch/install.sh | bash
-```
-
-**Option 2: via Homebrew** (If you have [Linuxbrew](https://sh.brew.sh/) installed)
-```bash
-brew tap lbjlaq/antigravity-manager https://github.com/lbjlaq/Antigravity-Manager
-brew install --cask antigravity-tools
-```
-
-#### Other Linux Distributions
-The AppImage will be automatically symlinked to your binary path with executable permissions.
-
-### Option B: Manual Download
-Download from [GitHub Releases](https://github.com/lbjlaq/Antigravity-Manager/releases):
-*   **macOS**: `.dmg` (Universal, Apple Silicon & Intel)
-*   **Windows**: `.msi` or portable `.zip`
-*   **Linux**: `.deb` or `AppImage`
-
-### Option C: Docker Deployment (Recommended for NAS/Servers)
-If you prefer running in a containerized environment, we provide a native Docker image. This image supports the v4.0.3 Native Headless architecture, automatically hosts frontend static resources, and allows for direct browser-based management.
-
-#### Option 1: Direct Run (Recommended)
-- **API_KEY**: Required. Used for AI request authentication.
-- **WEB_PASSWORD**: Optional. Used for Web UI login. Defaults to API_KEY if NOT set.
-
-```bash
-docker run -d --name antigravity-manager \
-  -p 8045:8045 \
-  -e API_KEY=sk-your-api-key \
-  -e WEB_PASSWORD=your-login-password \
-  -e ABV_MAX_BODY_SIZE=104857600 \
-  -v ~/.antigravity_tools:/root/.antigravity_tools \
-  lbjlaq/antigravity-manager:latest
-
-# Forgot keys? Run `docker logs antigravity-manager` or `grep -E '"api_key"|"admin_password"' ~/.antigravity_tools/gui_config.json`
-```
-
-### Option D: Android Termux Native Deployment (ARM64 Headless)
-For Android users and lightweight self-hosting (e.g. running alongside SillyTavern / Lumiverse as a local API gateway on phone), we provide native `aarch64-linux-android` (Bionic libc) headless binaries without requiring Debian PRoot or Docker:
-
-```bash
-# One-line installer for Termux ($PREFIX/bin/antigravity-server)
-curl -sSL https://raw.githubusercontent.com/lbjlaq/Antigravity-Manager/main/scripts/install-termux.sh | bash
-
-# Run mode 1: Standard server (allows browser access to Web UI for dashboard management)
-antigravity-server
-
-# Run mode 2: Pure proxy mode (completely disables Web UI to save battery & eliminate LAN attack surface)
-antigravity-server --no-web
-```
-
-### Option E: Linux / Windows Server Headless (Native, no GUI)
-
-For dedicated servers, each release publishes standalone headless archives containing the native `antigravity-server` binary plus the Web UI assets (`dist/`). One-line installers download and unpack them without installing the desktop GUI:
-
-```bash
-# Linux (x86_64 / aarch64 auto-detected)
-curl -fsSL https://raw.githubusercontent.com/lbjlaq/Antigravity-Manager/main/scripts/install-headless.sh | bash
-```
-
-```powershell
-# Windows x64 (PowerShell)
-irm https://raw.githubusercontent.com/lbjlaq/Antigravity-Manager/main/scripts/install-headless.ps1 | iex
-```
-
-#### Installer parameters
-
-**Linux (`install-headless.sh`)** — set as environment variables before the command:
-
-| Variable | Description | Default |
-|---|---|---|
-| `INSTALL_DIR` | **Installation directory** where `antigravity-server` and `dist/` are placed | `$HOME/.local/antigravity-server` |
-| `VERSION` | Release version to install (e.g. `5.0.4`, with or without `v`) | latest release |
-| `DRY_RUN` | Set to `1` to print actions without executing | `0` |
-| `REPO` | Source repository (override for forks) | `lbjlaq/Antigravity-Manager` |
-| `GITHUB_MIRROR` | Download proxy prefix, e.g. `https://gh-proxy.org/` | direct GitHub |
-| `ASSET_DIR` | Local asset directory for offline testing (skips download) | unset |
-
-> The mirror only applies to archive downloads; it does not proxy the GitHub API. If version detection fails due to API rate limits, pass `VERSION=x.y.z` explicitly.
-
-Example — custom install path and a specific version:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/lbjlaq/Antigravity-Manager/main/scripts/install-headless.sh \
-  | INSTALL_DIR=/opt/antigravity-server VERSION=5.0.4 bash
-```
-
-**Windows (`install-headless.ps1`)** — pass as PowerShell parameters:
-
-| Parameter | Description | Default |
-|---|---|---|
-| `-InstallDir` | **Installation directory** where `antigravity-server.exe` and `dist\` are placed | `$env:LOCALAPPDATA\AntigravityServer` |
-| `-Version` | Release version to install (e.g. `5.0.4`) | latest release |
-| `-DryRun` | Print actions without executing | off |
-| `-Repo` | Source repository (override for forks) | `lbjlaq/Antigravity-Manager` |
-| `-GithubMirror` | Download proxy prefix, e.g. `https://gh-proxy.org/` | direct GitHub |
-| `-AssetDir` | Local asset directory for offline testing | unset |
-
-The `irm ... | iex` pipe form cannot pass parameters. To specify a version or install path, invoke the script as a scriptblock:
-
-```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/lbjlaq/Antigravity-Manager/main/scripts/install-headless.ps1))) -InstallDir "$env:LOCALAPPDATA\AntigravityServer" -Version 5.0.4
-```
-
-Both installers place the binary and `dist/` as siblings under the install directory. The layout is:
-
-```
-<INSTALL_DIR>/
-  antigravity-server(.exe)
-  dist/
-  VERSION
-```
-
-Then start the server (headless mode binds `0.0.0.0:8045` by default — set `ABV_API_KEY` for production and `ABV_BIND_LOCAL_ONLY=1` for localhost-only):
-
-```bash
-ABV_API_KEY='your-key' ./antigravity-server -p 8045
-```
-
-> [!NOTE]
-> The headless binary links against GTK/WebKit. On Debian/Ubuntu install the runtime libs first:
-> `sudo apt-get install -y libgtk-3-0 libwebkit2gtk-4.1-0 libjavascriptcoregtk-4.1-0 libsoup-3.0-0 libgdk-pixbuf-2.0-0`
-> (verify with `ldd antigravity-server | grep 'not found'` — it should print nothing).
-
-> [!NOTE]
-> These installers only download and unpack files; they do **not** register any system service. Use systemd / NSSM / Task Scheduler for process management.
-
-> [!TIP]
-> **🧪 Pulling Beta / Preview Images**:
-> To test the latest Beta pre-release features, specify the corresponding Beta version tag (pre-releases are published independently and will never overwrite the `latest` stable tag):
-> ```bash
-> # Pull a specific Beta pre-release version (check Docker Hub for all tags)
-> docker pull lbjlaq/antigravity-manager:v4.8.2-beta.0
-> 
-> # Run Beta container
-> docker run -d --name antigravity-manager-beta \
->   -p 8045:8045 \
->   -e API_KEY=sk-your-api-key \
->   -e WEB_PASSWORD=your-login-password \
->   -e ABV_MAX_BODY_SIZE=104857600 \
->   -v ~/.antigravity_tools:/root/.antigravity_tools \
->   lbjlaq/antigravity-manager:v4.8.2-beta.0
-> ```
-> View all published Beta tags on [Docker Hub Tags](https://hub.docker.com/r/lbjlaq/antigravity-manager/tags). If you wish to run the unreleased bleeding-edge `beta` branch directly, build locally: `docker build -t lbjlaq/antigravity-manager:beta -f docker/Dockerfile .`.
-
-#### 🔐 Authentication Scenarios
-*   **Scenario A: Only `API_KEY` is set**
-    - **Web Login**: Use `API_KEY` to access the dashboard.
-    - **API Calls**: Use `API_KEY` for AI request authentication.
-*   **Scenario B: Both `API_KEY` and `WEB_PASSWORD` are set (Recommended)**
-    - **Web Login**: **Must** use `WEB_PASSWORD`. Using API Key will be rejected (more secure).
-    - **API Calls**: Continue to use `API_KEY`. This allows you to share the API Key with team members while keeping the password for administrative access only.
-
-#### 🆙 Upgrade Guide for Older Versions
-If you are upgrading from v4.0.1 or earlier, your installation won't have a `WEB_PASSWORD` set by default. You can add one using any of these methods:
-1.  **Web UI (Recommended)**: Log in using your existing `API_KEY`, go to the **API Proxy Settings** page, find the **Web UI Management Password** section below the API Key, set your new password, and save.
-2.  **Environment Variable (Docker)**: Stop the old container and start the new one with the added parameter `-e WEB_PASSWORD=your_new_password`. **Note: Environment variables have the highest priority and will override any changes in the UI.**
-3.  **Config File (Persistent)**: Directly edit `~/.antigravity_tools/gui_config.json` and add/modify `"admin_password": "your_new_password"` inside the `proxy` object.
-    - *Note: `WEB_PASSWORD` is the environment variable name, while `admin_password` is the JSON key in the config file.*
-
-> [!TIP]
-> **Priority Logic**:
-> - **Environment Variable** (`WEB_PASSWORD`) has the highest priority. If set, the application will always use it and ignore values in the configuration file.
-> - **Configuration File** (`gui_config.json`) is used for persistent storage. When you change the password via Web UI and save, it is written here.
-> - **Fallback**: If neither is set, it falls back to `API_KEY`; if even `API_KEY` is missing, a random one is generated.
-
-#### Option 2: Use Docker Compose
-1. Enter the `docker` directory and start the service:
-```bash
-cd docker
-docker compose up -d
-```
-> **Log rotation**: Compose limits JSON logs to `100m` per file and keeps `3` files by default to prevent unbounded growth.
-> **Access URL**: `http://localhost:8045` (Admin Console) | `http://localhost:8045/v1` (API Base)
-> **System Requirements**:
-> - **RAM**: **1GB** recommended (minimum 256MB).
-> - **Persistence**: Mount `/root/.antigravity_tools` to persist your data.
-> - **Architecture**: Supports x86_64 and ARM64.
-> **See**: [Docker Deployment Guide (docker)](./docker/README.md)
-
-<details>
-<summary><b>🛠️ Troubleshooting - Click to expand</b></summary>
-
-#### macOS says "App is damaged"?
-Due to macOS security gatekeeper, non-App Store apps might show this. You can fix it with:
-
-1. **Terminal Command** (Recommended):
-   ```bash
-   sudo xattr -rd com.apple.quarantine "/Applications/Antigravity Tools.app"
-   ```
-2. **Homebrew Installation Advantage**:
-   When installing via Homebrew (`brew install --cask antigravity-tools`), quarantine attributes are automatically cleared upon installation for an out-of-the-box experience.
-
-#### Linux window is black or empty?
-On niri, Hyprland, Sway, and similar compositors, older builds forced `GDK_BACKEND=x11` whenever `DISPLAY` was set, and WebKit then drew a black window. Update to a build that includes this fix, or launch once with:
-
-```bash
-env WEBKIT_DISABLE_DMABUF_RENDERER=1 ANTIGRAVITY_FORCE_WAYLAND=1 antigravity-tools
-```
-
-- `ANTIGRAVITY_FORCE_WAYLAND=1`: keep native Wayland (do not force X11)
-- `ANTIGRAVITY_FORCE_X11=1`: force X11 if you still need it
-- `WEBKIT_DISABLE_DMABUF_RENDERER=1`: disable the WebKit DMA-BUF renderer
-
-</details>
-
-## Quick Integration Examples
-
-### 🔐 OAuth Authorization Flow (Add Account)
-1. Go to `Accounts` → `Add Account` → `OAuth`.
-2. The dialog pre-generates an authorization URL before you click any button. Click the URL to copy it to the system clipboard, then open it in the browser you prefer and complete authorization.
-3. After consent, the browser opens a local callback page and shows “✅ Authorized successfully!”.
-4. The app automatically continues the flow and saves the account; if it doesn’t, click “I already authorized, continue” to finish manually.
-
-> Note: the auth URL contains a one-time local callback port. Always use the latest URL shown in the dialog. If the app isn’t running or the dialog is closed during auth, the browser may show `localhost refused connection`.
-
-### 🌐 Proxy Pool: One Static IP per Account
-
-Accounts that share one exit IP, or log in from datacenter IPs, are easier to link together and flag. Antigravity Tools can pin every account to its own proxy in **Settings → Proxy Settings → Proxy Pool**.
-
-1. **Get one proxy per account.** Recommended partner: [ProxyLane](https://proxylane.dev/go/ag-docs) (promo code `ANTIGRAVITY20`, 20% off).
-   - **Static residential (ISP) IP**: the same home IP for the whole rental term, best for long-lived accounts. One IP per account, from $4.90/month, unlimited traffic.
-   - **Rotating residential**: paid per GB; give each account its own sticky session (up to 72 h, a replacement IP stays in the same city).
-2. **Import.** Click **Import** and paste one proxy per line. Supported formats:
-
-   ```text
-   socks5://user:pass@203.0.113.10:1080
-   http://user:pass@203.0.113.11:8080
-   https://user:pass@203.0.113.13:8443
-   203.0.113.12:8080:user:pass
-   ```
-
-   Explicit `http://`, `https://`, `socks5://` and `socks5h://` URLs keep their scheme. Scheme-less entries use the protocol selected in the import dialog (HTTP by default). For self-signed TLS certificates, enable **Skip TLS certificate verification** in the proxy editor; this also disables certificate checks for destination sites reached through that proxy. A rotating residential session per account looks like:
-
-   ```text
-   http://USER_c_US_city_Chicago_s_acc01_ttl_72h:PASS@us.gw.proxylane.dev:10000
-   http://USER_c_US_city_Chicago_s_acc02_ttl_72h:PASS@us.gw.proxylane.dev:10000
-   ```
-
-3. **One IP, one account.** Edit each proxy and set **Max Accounts** to `1`, then open **Bindings** (🔗) and bind each account to its proxy. Bindings are saved in `proxy_pool.account_bindings` and survive restarts.
-4. **Enable and test.** Turn on the Proxy Pool switch and click **Test All**; healthy proxies show their latency.
-
-### How to use with JeikCode? (Recommended)
-[JeikCode](https://github.com/jeikl/JeikCode) is a modern terminal AI Coding Agent crafted by the core maintainer of this project, featuring native deep integration with Antigravity-Manager, delivering **95%+ KV-Cache hit rate** and seamless reasoning level control.
-1. **One-Click Sync via GUI (Recommended)**:
-   - Launch Antigravity-Manager and ensure the **API Proxy** service is running.
-   - Switch to the **`>_ Agent Tools One-Click Configuration`** tab.
-   - Locate the **JeikCode** card, choose your desired default model (e.g. `gemini-3.8-flash-high`), and click **`🔄 Sync Now`**.
-   - Simply run `jeikcode` in your terminal for the TUI, **and type `/webui` to instantly launch the modern WebUI in your browser for a richer visual coding experience out of the box!**
-2. **Temporary Environment Variables**:
-```bash
-export ANTHROPIC_BASE_URL="http://127.0.0.1:8045"
-export ANTHROPIC_API_KEY="sk-antigravity"
-jeikcode --model claude-sonnet-4-6
-```
-> For complete manual configuration and tuning, see the [JeikCode Integration Guide](./docs/jeikcode_integration.md).
-
-### How to use with Claude Code CLI?
-> **Recommended Client Versions**:
-> - **Stable Production Recommendation**: `Claude Code v2.1.28x` (more permissive stream termination verification, highest resilience under network jitter);
-> - **Latest Versions Support**: `Claude Code v2.1.293 ~ v2.1.295` (requires deploying the gateway version with stream hang prevention and keepalive optimizations, see [Diagnosis Guide](./docs/CLAUDE_CODE_STREAM_DIAGNOSIS.md)).
-> 
-> Install recommended stable version: `npm install -g @anthropic-ai/claude-code@2.1.284`
-
-1. Start Antigravity service in the "API Proxy" tab.
-2. In your terminal:
-```bash
-export ANTHROPIC_API_KEY="sk-antigravity"
-export ANTHROPIC_BASE_URL="http://127.0.0.1:8045"
-claude
-```
-
-### Native CLI Account Switcher (`at` / `antigravity-tools`)
-Antigravity includes a lightweight native CLI suite designed for terminal developers. It enables instant system Keychain credential rotation and seamless session continuation with `agy`:
-
-```bash
-# 1. List all accounts with status and active indicators (👉)
-at list
-
-# 2. Inspect currently active accounts across agy CLI (Keychain) and IDE
-at current
-
-# 3. Switch account (supports 1-based index, email, prefix, or alias)
-at switch 2                      # Switch to account #2
-at switch work@gmail.com         # Switch by email
-at switch work                   # Switch by email prefix
-at switch "WorkAccount"          # Switch by account name
-at switch                        # Auto round-robin to next normal account
-
-# 4. Switch and automatically resume agy session
-at switch 2 -c                   # -c is short for --continue
-```
-
-### How to use with OpenCode?
-1. Go to **API Proxy** → **External Providers** → click the **OpenCode Sync** card.
-2. Click **Sync** to generate `~/.config/opencode/opencode.json`:
-    - Creates a dedicated provider `antigravity-manager` (does not overwrite google/anthropic providers)
-    - Optional: Check **Sync accounts** to export `antigravity-accounts.json` (plugin-compatible v3 format) for the OpenCode plugin
-3. Click **Clear Config** to remove Manager configuration and clean up legacy entries; click **Restore** to revert from backup.
-4. On Windows, the path is `C:\Users\<User>\.config\opencode\` (same `~/.config/opencode` rule).
-
-**Quick verification commands:**
-```bash
-# Test antigravity-manager provider (supports --variant)
-opencode run "test" --model antigravity-manager/claude-sonnet-4-5-thinking --variant high
-
-# If opencode-antigravity-auth is installed, verify google provider still works independently
-opencode run "test" --model google/antigravity-claude-sonnet-4-5-thinking --variant max
-```
-
-### How to use in Python?
-```python
-import openai
-
-client = openai.OpenAI(
-    api_key="sk-antigravity",
-    base_url="http://127.0.0.1:8045/v1"
-)
-
-response = client.chat.completions.create(
-    model="gemini-3-flash",
-    messages=[{"role": "user", "content": "Hello, please introduce yourself"}]
-)
-print(response.choices[0].message.content)
-```
-
-### How to use with Kilo Code?
-1.  **Protocol Selection**: We recommend using the **Gemini protocol**.
-2.  **Base URL**: Set it to `http://127.0.0.1:8045`.
-3.  **Note**: 
-    - **OpenAI Protocol Limitation**: When using OpenAI mode, Kilo Code's request path will append `/v1/chat/completions/responses`, a non-standard path that will return 404 from Antigravity. Make sure to enter the Base URL and select Gemini mode.
-    - **Model Mapping**: Model names in Kilo Code may differ from Antigravity's defaults. If you encounter connection issues, set up custom mappings on the "Model Mapping" page and check the **log files** for debugging.
-
-### How to use Image Generation (Imagen 3)?
-
-#### Method 1: OpenAI Images API (Recommended)
-```python
-import openai
-
-client = openai.OpenAI(
-    api_key="sk-antigravity",
-    base_url="http://127.0.0.1:8045/v1"
-)
-
-# Generate image
-response = client.images.generate(
-    model="gemini-3-pro-image",
-    prompt="A futuristic cyberpunk city with neon lights",
-    size="1920x1080",      # Supports any WIDTHxHEIGHT format, auto-calculates aspect ratio
-    quality="hd",          # "standard" | "hd" | "medium"
-    n=1,
-    response_format="b64_json"
-)
-
-# Save image
-import base64
-image_data = base64.b64decode(response.data[0].b64_json)
-with open("output.png", "wb") as f:
-    f.write(image_data)
-```
-
-**Supported parameters**：
-- **`size`**: Any `WIDTHxHEIGHT` format (e.g. `1280x720`, `1024x1024`, `1920x1080`), auto-calculates and maps to standard aspect ratios (21:9, 16:9, 9:16, 4:3, 3:4, 1:1)
-- **`quality`**: 
-  - `"hd"` → 4K resolution (high quality)
-  - `"medium"` → 2K resolution (medium quality)
-  - `"standard"` → Default resolution (standard quality)
-- **`n`**: Number of images to generate (1-10)
-- **`response_format`**: `"b64_json"` or `"url"` (Data URI)
-
-<details>
-<summary><b>🎨 Expand to view more image generation methods & parameter mapping rules (Chat API / Model Suffix / Cherry Studio)</b></summary>
-
-#### Method 2: Chat API + Parameters (✨ New)
-
-**All protocols** (OpenAI, Claude) Chat APIs now support direct `size` and `quality` parameters:
-
-```python
-# OpenAI Chat API
-response = client.chat.completions.create(
-    model="gemini-3-pro-image",
-    size="1920x1080",      # ✅ Supports any WIDTHxHEIGHT format
-    quality="hd",          # ✅ "standard" | "hd" | "medium"
-    messages=[{"role": "user", "content": "A futuristic city"}]
-)
-```
-
-```bash
-# Claude Messages API
-curl -X POST http://127.0.0.1:8045/v1/messages \
-  -H "Content-Type: application/json" \
-  -H "x-api-key: sk-antigravity" \
-  -d '{
-    "model": "gemini-3-pro-image",
-    "size": "1280x720",
-    "quality": "hd",
-    "messages": [{"role": "user", "content": "A cute cat"}]
-  }'
-```
-
-**Parameter priority**: `imageSize` parameter > `quality` parameter > model suffix
-
-**✨ New `imageSize` parameter support**:
-
-In addition to the `quality` parameter, you can now also use Gemini's native `imageSize` parameter:
-
-```python
-# Using imageSize parameter (highest priority)
-response = client.chat.completions.create(
-    model="gemini-3-pro-image",
-    size="16:9",           # Aspect ratio
-    imageSize="4K",        # ✨ Direct resolution: "1K" | "2K" | "4K"
-    messages=[{"role": "user", "content": "A futuristic city"}]
-)
-```
-
-```bash
-# Claude Messages API also supports imageSize
-curl -X POST http://127.0.0.1:8045/v1/messages \
-  -H "Content-Type: application/json" \
-  -H "x-api-key: sk-antigravity" \
-  -d '{
-    "model": "gemini-3-pro-image",
-    "size": "1280x720",
-    "imageSize": "4K",
-    "messages": [{"role": "user", "content": "A cute cat"}]
-  }'
-```
-
-**Parameter descriptions**:
-- **`imageSize`**: Direct resolution specification (`"1K"` / `"2K"` / `"4K"`)
-- **`quality`**: Infers resolution from quality level (`"standard"` → 1K, `"medium"` → 2K, `"hd"` → 4K)
-- **Priority**: If both `imageSize` and `quality` are specified, the system prioritizes `imageSize`
-
-#### Method 3: Chat API + Model Suffix
-```python
-response = client.chat.completions.create(
-    model="gemini-3-pro-image-16-9-4k",  # Format: gemini-3-pro-image-[ratio]-[quality]
-    messages=[{"role": "user", "content": "A futuristic city"}]
-)
-```
-
-**Model suffix explanation**：
-- **Aspect ratio**: `-16-9`, `-9-16`, `-4-3`, `-3-4`, `-21-9`, `-1-1`
-- **Quality**: `-4k` (4K), `-2k` (2K), no suffix (standard)
-- **Example**: `gemini-3-pro-image-16-9-4k` → 16:9 ratio + 4K resolution
-
-#### Method 4: Cherry Studio & Other Client Settings
-In clients that support OpenAI protocol (e.g., Cherry Studio), you can configure image generation parameters via the **Model Settings** page:
-
-1. **Enter Model Settings**: Select the `gemini-3-pro-image` model
-2. **Configure Parameters**:
-   - **Size**: Enter any `WIDTHxHEIGHT` format (e.g. `1920x1080`, `1024x1024`)
-   - **Quality**: Choose `standard` / `hd` / `medium`
-   - **Number**: Set the number of images (1-10)
-3. **Send Request**: Simply type your image description in the chat dialog
-
-**Parameter mapping rules**:
-- `size: "1920x1080"` → Auto-calculated as `16:9` aspect ratio
-- `quality: "hd"` → Mapped to `4K` resolution
-- `quality: "medium"` → Mapped to `2K` resolution
-
-</details>
-
-## 📝 Changelog
-
-> Latest version **v5.0.8** (2026-12-21): Dual-channel authorization, system proxy inheritance & Hub `2.42.0` alignment — coexisting legacy personal and 2.40+ Unified grants with independent refresh and consumer track header injection (Fixes #4351, #4357; PR #4359, Thanks to @koeria); hardened 2.40+ unified credential writes and Workspace team quota detection (Fixes #4354); unified toggle for hiding unlisted official models and single-model fallback warmup (Fixes #4358); cross-platform system proxy inheritance without TUN mode (`use_system_proxy` enabled by default); built-in Antigravity Hub fingerprint updated to `2.42.0` (`cl=1047352452`); shared account token stats row decoding in hybrid queries (Ref #4342; PR #4353, Thanks to @cubelikeplayDaniel).
-
-👉 **[View Full Changelog → CHANGELOG_EN.md](CHANGELOG_EN.md)**
-
-<details>
-<summary><b>👥 Contributors - Click to expand</b></summary>
-
-<a href="https://github.com/lbjlaq"><img src="https://github.com/lbjlaq.png" width="50px" style="border-radius: 50%;" alt="lbjlaq"/></a>
-<a href="https://github.com/jeikl"><img src="https://github.com/jeikl.png" width="50px" style="border-radius: 50%;" alt="jeikl"/></a>
-<a href="https://github.com/cubelikeplayDaniel"><img src="https://github.com/cubelikeplayDaniel.png" width="50px" style="border-radius: 50%;" alt="cubelikeplayDaniel"/></a>
-<a href="https://github.com/diannaaav"><img src="https://github.com/diannaaav.png" width="50px" style="border-radius: 50%;" alt="diannaaav"/></a>
-<a href="https://github.com/XinXin622"><img src="https://github.com/XinXin622.png" width="50px" style="border-radius: 50%;" alt="XinXin622"/></a>
-<a href="https://github.com/llsenyue"><img src="https://github.com/llsenyue.png" width="50px" style="border-radius: 50%;" alt="llsenyue"/></a>
-<a href="https://github.com/salacoste"><img src="https://github.com/salacoste.png" width="50px" style="border-radius: 50%;" alt="salacoste"/></a>
-<a href="https://github.com/84hero"><img src="https://github.com/84hero.png" width="50px" style="border-radius: 50%;" alt="84hero"/></a>
-<a href="https://github.com/karasungur"><img src="https://github.com/karasungur.png" width="50px" style="border-radius: 50%;" alt="karasungur"/></a>
-<a href="https://github.com/marovole"><img src="https://github.com/marovole.png" width="50px" style="border-radius: 50%;" alt="marovole"/></a>
-<a href="https://github.com/wanglei8888"><img src="https://github.com/wanglei8888.png" width="50px" style="border-radius: 50%;" alt="wanglei8888"/></a>
-<a href="https://github.com/yinjianhong22-design"><img src="https://github.com/yinjianhong22-design.png" width="50px" style="border-radius: 50%;" alt="yinjianhong22-design"/></a>
-<a href="https://github.com/Mag1cFall"><img src="https://github.com/Mag1cFall.png" width="50px" style="border-radius: 50%;" alt="Mag1cFall"/></a>
-<a href="https://github.com/AmbitionsXXXV"><img src="https://github.com/AmbitionsXXXV.png" width="50px" style="border-radius: 50%;" alt="AmbitionsXXXV"/></a>
-<a href="https://github.com/fishheadwithchili"><img src="https://github.com/fishheadwithchili.png" width="50px" style="border-radius: 50%;" alt="fishheadwithchili"/></a>
-<a href="https://github.com/ThanhNguyxn"><img src="https://github.com/ThanhNguyxn.png" width="50px" style="border-radius: 50%;" alt="ThanhNguyxn"/></a>
-<a href="https://github.com/Stranmor"><img src="https://github.com/Stranmor.png" width="50px" style="border-radius: 50%;" alt="Stranmor"/></a>
-<a href="https://github.com/Jint8888"><img src="https://github.com/Jint8888.png" width="50px" style="border-radius: 50%;" alt="Jint8888"/></a>
-<a href="https://github.com/0-don"><img src="https://github.com/0-don.png" width="50px" style="border-radius: 50%;" alt="0-don"/></a>
-<a href="https://github.com/dlukt"><img src="https://github.com/dlukt.png" width="50px" style="border-radius: 50%;" alt="dlukt"/></a>
-<a href="https://github.com/Silviovespoli"><img src="https://github.com/Silviovespoli.png" width="50px" style="border-radius: 50%;" alt="Silviovespoli"/></a>
-<a href="https://github.com/i-smile"><img src="https://github.com/i-smile.png" width="50px" style="border-radius: 50%;" alt="i-smile"/></a>
-<a href="https://github.com/jalen0x"><img src="https://github.com/jalen0x.png" width="50px" style="border-radius: 50%;" alt="jalen0x"/></a>
-<a href="https://linux.do/u/wendavid"><img src="https://linux.do/user_avatar/linux.do/wendavid/48/122218_2.png" width="50px" style="border-radius: 50%;" alt="wendavid"/></a>
-<a href="https://github.com/byte-sunlight"><img src="https://github.com/byte-sunlight.png" width="50px" style="border-radius: 50%;" alt="byte-sunlight"/></a>
-<a href="https://github.com/jlcodes99"><img src="https://github.com/jlcodes99.png" width="50px" style="border-radius: 50%;" alt="jlcodes99"/></a>
-<a href="https://github.com/Vucius"><img src="https://github.com/Vucius.png" width="50px" style="border-radius: 50%;" alt="Vucius"/></a>
-<a href="https://github.com/Koshikai"><img src="https://github.com/Koshikai.png" width="50px" style="border-radius: 50%;" alt="Koshikai"/></a>
-<a href="https://github.com/hakanyalitekin"><img src="https://github.com/hakanyalitekin.png" width="50px" style="border-radius: 50%;" alt="hakanyalitekin"/></a>
-<a href="https://github.com/Gok-tug"><img src="https://github.com/Gok-tug.png" width="50px" style="border-radius: 50%;" alt="Gok-tug"/></a>
-<a href="https://github.com/johngbl"><img src="https://github.com/johngbl.png" width="50px" style="border-radius: 50%;" alt="johngbl"/></a>
-
-Special thanks to all developers who have contributed to this project.
-
-</details>
-
-<details>
-<summary><b>🤝 Special Thanks - Click to expand</b></summary>
-
-This project has referenced or learned from the ideas or code of the following excellent open-source projects during its development (in no particular order):
-
-*   [learn-claude-code](https://github.com/shareAI-lab/learn-claude-code)
-*   [Practical-Guide-to-Context-Engineering](https://github.com/WakeUp-Jin/Practical-Guide-to-Context-Engineering)
-*   [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI)
-*   [OmniRoute](https://github.com/diegosouzapw/OmniRoute)
-*   [antigravity-claude-proxy](https://github.com/badrisnarayanan/antigravity-claude-proxy)
-*   [aistudio-gemini-proxy](https://github.com/zhongruichen/aistudio-gemini-proxy)
-*   [gcli2api](https://github.com/su-kaka/gcli2api)
-*   [agent-vibes](https://github.com/funny-vibes/agent-vibes)
-
-</details>
-
-*   **License**: **CC BY-NC-SA 4.0**. Strictly for non-commercial use.
-*   **Security**: All account data is encrypted and stored locally in a SQLite database. Data never leaves your device unless sync is enabled.
+1. **从账号池一键多开**：在右侧「账号池」按 `5H 余量高优先` 或 `最快刷新优先` 找到满额账号，点击 **「新开」** 自动生成独立分身并登录，或点 **「派发」** 绑定到 `work` / `personal`。
+2. **用刷新令牌秒登**：点击顶部 **「令牌导入」** 或分身卡片上的 **「令牌秒登」**，粘贴单条 `1//...` 或账号 JSON 数组，即可自动完成兑换与窗口重载。
+3. **多窗口并行切换**：点击卡片上的 **「启动分身」** / **「切换至前台」**，或点击文件夹图标指定项目目录启动，不同分身窗口同时运行互不干扰。
 
 ---
 
-<div align="center">
-  <p>If you find this tool helpful, please give it a ⭐️ on GitHub!</p>
-  <p>Copyright © 2024-2026 Antigravity Team.</p>
-</div>
+## 技术原理与目录结构
+
+### 分身隔离目录布局
+
+```text
+~/.antigravity-tools-profiles/          # 0700，仅当前用户可读写
+├── work/
+│   ├── profile.json                    # 分身元数据（名称、主题色、隔离策略）
+│   ├── data/                           # 传给 --user-data-dir 的独立 Chromium 数据目录
+│   ├── logs/
+│   └── home/                           # 传给子进程的独立 HOME 目录
+│       └── .gemini/
+│           ├── antigravity-unified-session          # 仅 Unified 槽位存在
+│           ├── antigravity/
+│           │   ├── antigravity-oauth-token          # Legacy 槽位凭据 (0600)
+│           │   └── antigravity-oauth-token-unified  # Unified 槽位凭据 (0600)
+│           ├── jetski-standalone-oauth-token        # Standalone 回退凭据 (0600)
+│           ├── oauth_creds.json                     # 0600
+│           └── google_accounts.json                 # 0600
+└── personal/
+    └── ...
+```
+
+### 核心模块速览
+
+- [src-tauri/src/modules/profiles.rs](src-tauri/src/modules/profiles.rs)：分身生命周期管理、AppKit 窗口激活、内存双槽位 OAuth 刷新兑换、只读账号池与 `quota_groups` 解析。
+- [src-tauri/src/commands/profiles.rs](src-tauri/src/commands/profiles.rs)：暴露给前端的 10 个 Tauri 多开与账号池命令。
+- [src-tauri/src/modules/oauth.rs](src-tauri/src/modules/oauth.rs)：提供 `profile_oauth_endpoints()` 复用内置官方 OAuth 客户端配置。
+- [src-tauri/tauri.profiles.conf.json](src-tauri/tauri.profiles.conf.json)：独立多开应用包配置（`local.antigravity.tools.profiles`、`1180×740` 窗口、`index.html?profiles=1`）。
+- [src/pages/Profiles.tsx](src/pages/Profiles.tsx)：双栏多开工作台、实时配额倒计时组件与原生 `<dialog>` 弹窗。
+
+### 网络代理说明
+
+本机 OAuth 令牌兑换会自动遵循环境变量中的 `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY`；若启动环境中未设置代理变量，会自动以只读方式尝试读取 `~/.antigravity_tools/gui_config.json` 中的 `proxy.upstream_proxy` 配置。
+
+---
+
+## 安全与隐私边界
+
+- **绝不触碰宿主机配置**：不修改 `~/.gemini`、系统 Keychain、`~/.antigravity_tools` 及正在运行的原版进程。
+- **拒绝软链接与越权路径**：所有分身目录与凭据文件在读写前都会校验属主 UID、非软链类型与 `0700` / `0600` 权限位。
+- **前端零凭据暴露**：账号池元数据接口仅下发邮箱、套餐档位与配额刷新时间，从不向 WebView 返回任何 `refresh_token` / `access_token`。
+- **零个人信息入库**：本仓库不包含任何个人刷新令牌、真实邮箱或本机路径。
+
+---
+
+## 致谢与开源协议
+
+- 本项目由 **[zhekui](https://github.com/zhekui-hub)** 维护与二次开发，基于开源项目 [lbjlaq/Antigravity-Manager](https://github.com/lbjlaq/Antigravity-Manager)（`v5.0.8`）构建。
+- 原版 Antigravity Tools 的 API 网关、代理池与服务端部署能力仍保留在代码库中，相关历史文档可参考 [docs/](docs/)。
+- 本项目沿用上游 **[CC-BY-NC-SA-4.0](./LICENSE)** 开源协议（署名 - 非商业性使用 - 相同方式共享 4.0 国际）。
