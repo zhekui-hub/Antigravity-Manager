@@ -20,6 +20,21 @@ const TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
 const USERINFO_URL: &str = "https://www.googleapis.com/oauth2/v2/userinfo";
 pub(crate) const TOKEN_REFRESH_SKEW_SECONDS: i64 = 900;
 
+#[cfg(target_os = "macos")]
+pub(crate) fn profile_oauth_endpoints() -> (
+    &'static str,
+    &'static str,
+    (&'static str, &'static str),
+    (&'static str, &'static str),
+) {
+    (
+        TOKEN_URL,
+        USERINFO_URL,
+        (CLIENT_ID, CLIENT_SECRET),
+        (GCP_CLIENT_ID, GCP_CLIENT_SECRET),
+    )
+}
+
 const AUTH_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth";
 const FLEXIBLE_API_SCOPE: &str = "https://www.googleapis.com/auth/flexible-api";
 

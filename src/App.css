@@ -236,6 +236,10 @@ html.theme-switching *::after {
     sans-serif;
 }
 
+:root {
+  color-scheme: light dark;
+}
+
 dialog:modal {
   overscroll-behavior: contain;
 }
@@ -243,6 +247,11 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
+}
+
+dialog.profiles-modal::backdrop {
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(4px);
 }
 
 @media (prefers-reduced-motion: reduce) {

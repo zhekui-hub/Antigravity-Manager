@@ -25,7 +25,7 @@ fn process_identity_refresh_kind() -> sysinfo::ProcessRefreshKind {
 }
 
 /// Snapshot all processes with `name`, `parent`, `exe`, and `cmd` populated.
-fn snapshot_processes_with_identity() -> System {
+pub(super) fn snapshot_processes_with_identity() -> System {
     let mut system = System::new();
     system.refresh_processes_specifics(
         sysinfo::ProcessesToUpdate::All,
