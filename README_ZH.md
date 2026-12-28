@@ -27,6 +27,7 @@
   </a>
 
   <p>
+    <a href="#macos-应用多开空间本-fork-新增特性">macOS 应用多开</a> •
     <a href="#功能简介">功能简介</a> •
     <a href="#界面截图">界面截图</a> •
     <a href="#技术架构">技术架构</a> •
@@ -47,6 +48,49 @@ Antigravity Tools 是一款桌面应用，用于管理 Antigravity 账号；它�
 网关接收兼容的 OpenAI、Anthropic、Gemini 和智能体客户端请求，将支持的请求转换为 Antigravity/Gemini 上游格式，并通过共享的路由与安全处理流程发送。
 
 **快速开始：**[下载最新正式版](https://github.com/lbjlaq/Antigravity-Manager/releases/latest) · [体验 Beta 预览版](https://github.com/lbjlaq/Antigravity-Manager/releases/tag/preview) · [查看安装方式](#安装指南)
+
+---
+
+## macOS 应用多开空间（本 Fork 新增特性）
+
+> 本仓库基于开源项目 [lbjlaq/Antigravity-Manager](https://github.com/lbjlaq/Antigravity-Manager)（`v5.0.8`，遵循 `CC-BY-NC-SA-4.0` 开源协议）维护，在保留原版全部能力的基础上，新增 **macOS 原生多开分身工作台**、**刷新令牌快捷登录** 以及 **带实时配额刷新倒计时的只读账号池调度台**，全程无需管理员权限、不安装虚拟机，且不影响宿主机原有 Antigravity 与账号池配置。
+
+### 本 Fork 核心增强
+
+| 能力 | 说明 |
+| :--- | :--- |
+| **macOS 原生多开隔离** | 在同一 macOS 用户下同时运行多个互不顶号的 Antigravity 桌面窗口。每个分身独占 `~/.antigravity-tools-profiles/<name>` 下的私有 `HOME`、`--user-data-dir` 与 `SSH_CONNECTION=1` 文件凭据（目录 `0700`、凭据 `0600`），与宿主机主实例彻底隔离。 |
+| **刷新令牌快捷登录（双槽位自动适配）** | 支持粘贴单条 `1//...` 刷新令牌、单条 JSON、多行令牌或账号 JSON 数组批量导入。令牌仅在本机内存中向 Google 官方 OAuth 端点兑换，自动识别 Antigravity 2.40+ 的 `legacy` 与 `unified` 双槽位并原子写入 `0600` 凭据文件；若分身正在运行，验证通过后再安全重载该窗口。 |
+| **只读账号池与实时配额刷新倒计时** | 以**严格只读**方式直连本地 `~/.antigravity_tools` 账号池（不修改账号池、不向前端暴露任何令牌），实时展示各账号 `Gemini` / `Claude & GPT` 的 **`5H` 滑动窗口与 `周额` 剩余比例、倒计时及本地刷新时刻**（如 `2h 44m (20:27)`），支持搜索、状态筛选（`全部` / `PRO` / `有余量` / `空闲`）、排序（`推荐` / `5H 余量高优先` / `最快刷新优先`）以及一键 **「新开分身」** 或 **「派发到已有分身」**。 |
+| **动态分身管理与独立轻量安装包** | 支持动态新建、改名、自定义图标主题色、原生 AppKit 一键置前切换、带指定项目目录启动、单分身安全停止与删除自定义分身（默认 `work` / `personal` 受保护）。提供独立配置 `src-tauri/tauri.profiles.conf.json`，打包为独立的 `Antigravity Tools Profiles.app`（`local.antigravity.tools.profiles`），启动时跳过原版代理、托盘与自动切号服务。 |
+
+### macOS 源码构建与启动
+
+环境要求：Node.js、Rust 工具链、CMake，以及已安装 `Antigravity.app`（位于 `/Applications` 或 `~/Applications`）。
+
+```bash
+git clone https://github.com/zhekui-hub/Antigravity-Manager.git
+cd Antigravity-Manager
+npm install
+
+# 构建独立的 macOS 多开工作台应用包
+npx tauri build --debug --bundles app --no-sign --config src-tauri/tauri.profiles.conf.json
+
+# 本地签名并安装到 ~/Applications（不会覆盖原版 Antigravity Tools.app）
+APP_SRC="src-tauri/target/debug/bundle/macos/Antigravity Tools Profiles.app"
+codesign --force --sign - "$APP_SRC"
+ditto "$APP_SRC" "$HOME/Applications/Antigravity Tools Profiles.app"
+
+# 启动多开工作台
+open "$HOME/Applications/Antigravity Tools Profiles.app"
+```
+
+### 隔离与安全边界
+
+- **零宿主机写入**：绝不修改宿主机 `~/.gemini`、系统钥匙串、`~/.antigravity_tools` 及正在运行的原版 `Antigravity.app` / `Antigravity Tools.app`。
+- **前端零令牌暴露**：账号池查询仅返回邮箱、套餐档位与配额刷新元数据，绝不返回 `refresh_token` / `access_token`。
+- **分身私有 `0600` 凭据**：刷新令牌仅在本机内存兑换（自动兼容环境变量代理或只读上游代理配置），仅写入目标分身私有目录。
+- **新机开箱即用**：首次在新 Mac 上启动时会自动初始化 `~/.antigravity-tools-profiles`（检测到 `Antigravity.app` 时自动准备默认 `work` / `personal` 分身）。
 
 ## 💖 赞助商 (Sponsors)
 
@@ -87,6 +131,7 @@ Antigravity Tools 是一款桌面应用，用于管理 Antigravity 账号；它�
 
 | 模块 | 能做什么 |
 | :--- | :--- |
+| **macOS 应用多开（Fork 新增）** | 并行启动多个隔离 Antigravity 窗口，支持刷新令牌秒登、只读账号池派发与实时 `5H`/`周额` 刷新倒计时。 |
 | **账号管理** | 通过 OAuth 添加账号或导入账号数据，查看配额与状态，整理账号池，并切换客户端使用的账号。 |
 | **API 网关** | 为兼容的客户端提供 OpenAI Chat Completions、OpenAI Responses、Anthropic Messages 和 Gemini API 路由。 |
 | **请求路由** | 映射客户端模型名称、筛选可用账号，并配置账号优先级与代理池行为。 |

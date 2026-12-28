@@ -27,6 +27,7 @@
   </a>
 
   <p>
+    <a href="#macos-multi-instance-workspace-fork-additions">macOS Multi-Instance</a> •
     <a href="#what-it-does">What it does</a> •
     <a href="#screenshots">Screenshots</a> •
     <a href="#architecture">Architecture</a> •
@@ -47,6 +48,49 @@ Antigravity Tools is a desktop app for managing Antigravity accounts and a local
 Use an existing account pool with compatible OpenAI, Anthropic, Gemini, and agent clients. The gateway translates supported client requests into the upstream Antigravity/Gemini format and applies shared routing and safety rules before sending them upstream.
 
 **Get started:** [Download the latest stable release](https://github.com/lbjlaq/Antigravity-Manager/releases/latest) · [Try beta previews](https://github.com/lbjlaq/Antigravity-Manager/releases/tag/preview) · [Installation options](#installation)
+
+---
+
+## macOS Multi-Instance Workspace (Fork Additions)
+
+> This repository is an open-source fork of [lbjlaq/Antigravity-Manager](https://github.com/lbjlaq/Antigravity-Manager) (`v5.0.8`, licensed under `CC-BY-NC-SA-4.0`) that adds a **native macOS multi-instance launcher**, **refresh-token quick login**, and a **read-only account pool dock with live quota reset timers**, without modifying your host Antigravity installation or account pool.
+
+### What's New in This Fork
+
+| Feature | Details |
+| :--- | :--- |
+| **Native Multi-Instance Isolation (macOS)** | Launch multiple independent Antigravity desktop windows simultaneously under one macOS user — no admin privileges and no virtual machines required. Each clone runs with its own private `HOME`, `--user-data-dir`, and `SSH_CONNECTION=1` file-backed auth under `~/.antigravity-tools-profiles/<name>` (`0700` dirs, `0600` credentials). |
+| **Refresh-Token Quick Login (Legacy & Unified)** | Paste a single `1//...` refresh token, a single JSON object, multiple lines, or a JSON array to sign into clones directly. Tokens are exchanged in memory against official Google OAuth endpoints, automatically detect Antigravity 2.40+ `legacy` vs `unified` OAuth slots, write atomic `0600` per-profile credentials, and safely reload only the target clone. |
+| **Read-Only Account Pool & Live Quota Reset Timers** | Connects strictly read-only to `~/.antigravity_tools` (never modifies pool files or exposes tokens to the frontend). Shows per-group (`Gemini` / `Claude & GPT`) `5H` and `Weekly` remaining percentages, live ticking countdowns, and local reset clock times, with search, filters (`All`, `PRO`, `Available`, `Idle`), sorting (`Recommended`, `5H Quota`, `Soonest Reset`), and one-click **Spawn New Clone** or **Dispatch to Clone**. |
+| **Dynamic Clone Lifecycle & Standalone Bundle** | Dynamically create, rename, color-tag, focus (via macOS AppKit), launch with a chosen workspace folder, safely stop, and delete custom clones (default `work` / `personal` are protected). Packaged via `src-tauri/tauri.profiles.conf.json` as a lightweight standalone `Antigravity Tools Profiles.app` (`local.antigravity.tools.profiles`) that skips background proxy, tray, and auto-switch services. |
+
+### Quick Build & Launch (macOS)
+
+Prerequisites: Node.js, Rust toolchain, CMake, and an installed `Antigravity.app` (in `/Applications` or `~/Applications`).
+
+```bash
+git clone https://github.com/zhekui-hub/Antigravity-Manager.git
+cd Antigravity-Manager
+npm install
+
+# Build the standalone macOS Multi-Instance Launcher bundle
+npx tauri build --debug --bundles app --no-sign --config src-tauri/tauri.profiles.conf.json
+
+# Ad-hoc sign and install to ~/Applications (does not overwrite Antigravity Tools.app)
+APP_SRC="src-tauri/target/debug/bundle/macos/Antigravity Tools Profiles.app"
+codesign --force --sign - "$APP_SRC"
+ditto "$APP_SRC" "$HOME/Applications/Antigravity Tools Profiles.app"
+
+# Launch the Multi-Instance Workspace
+open "$HOME/Applications/Antigravity Tools Profiles.app"
+```
+
+### Isolation & Security Guarantees
+
+- **Zero host mutation**: Never touches `~/.gemini`, system Keychain, `~/.antigravity_tools`, or your running host `Antigravity.app` / `Antigravity Tools.app`.
+- **Zero token exposure**: Account pool inspection is strictly read-only and strips all `refresh_token` / `access_token` fields before sending metadata to the UI.
+- **Per-clone atomic `0600` credentials**: Refresh-token exchange happens locally in memory (respecting `HTTP_PROXY`/`HTTPS_PROXY` or read-only upstream proxy settings) and writes only to the target clone's private directory.
+- **First-run bootstrap**: Automatically initializes `~/.antigravity-tools-profiles` (and default `work` / `personal` clones when `Antigravity.app` is detected) on a fresh machine.
 
 ## 💖 Sponsors
 
@@ -87,6 +131,7 @@ If you like this project, you might also be interested in:
 
 | Area | What you can do |
 | :--- | :--- |
+| **Multi-Instance (macOS Fork)** | Run parallel isolated Antigravity clones, sign in with refresh tokens or the read-only account pool, and track live `5H` / `Weekly` quota reset countdowns. |
 | **Accounts** | Add accounts with OAuth, import account data, inspect quota and status, organize the pool, and switch the active client account. |
 | **Gateway** | Expose local OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, and Gemini-compatible API routes for supported clients. |
 | **Routing** | Map client model names, select eligible accounts, and configure account priorities and proxy-pool behavior. |
